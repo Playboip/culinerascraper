@@ -1763,8 +1763,7 @@ def payload(cards, copy):
             "PRICE_LEVEL_EXPENSIVE": "$$$",
             "PRICE_LEVEL_VERY_EXPENSIVE": "$$$$",
         }.get(c.get("google_price"), c.get("yelp_price", ""))
-        out.append(
-            {
+        card = {
                 "name": c["name"],
                 "city": c["city"],
                 "address": c.get("address", ""),
@@ -1775,7 +1774,6 @@ def payload(cards, copy):
                 "cuisine": c.get("primary_type")
                 or ", ".join(c.get("categories", [])[:2])
                 or "Restaurant",
-                "price": price,
                 "description": copy[key(c)],
                 "image_url": img["url"],
                 "source_image_url": img["url"],
@@ -1800,7 +1798,9 @@ def payload(cards, copy):
                 "confidence": review_score(c),
                 "status": "pending",
             }
-        )
+        if price in {"$", "$$", "$$$", "$$$$"}:
+            card["price"] = price
+        out.append(card)
     return out
 
 
