@@ -5,6 +5,7 @@ explicitly illustrative. No fixed venue list or automatic publication.
 
 from __future__ import annotations
 import hashlib
+import io
 import json
 import logging
 import os
@@ -22,6 +23,7 @@ from bs4 import BeautifulSoup
 import free_dish_photos
 import requests
 from openai import OpenAI
+from PIL import Image
 from scrapling_discovery import collect_documents, fetch_official_page
 from image_guard import (
     ImageFingerprint,
@@ -1394,6 +1396,17 @@ def review_photo(c, option, used, ids, menu_evidence=None):
     fingerprint = fetch_image_fingerprint(option.get("url"))
     if not fingerprint:
         return fail("image GET/decode/dimensions/variance/safety validation failed")
+    try:
+        source_format = (Image.open(io.BytesIO(fingerprint.bytes_data)).format or "").upper()
+    except Exception:
+        source_format = ""
+    # Culinera's admin image validator reliably displays JPEG and PNG source URLs.
+    # WebP/AVIF may decode locally but can fail the browser-side source check, so
+    # reject them here and let choose_image try the next official image/fallback.
+    if source_format not in {"JPEG", "PNG"}:
+        return fail(
+            f"unsupported source image format {source_format or 'unknown'}; trying another image"
+        )
     if fingerprint_is_duplicate(fingerprint, used, ids):
         return fail("perceptual duplicate of a readable/cached or same-batch image")
     illustrative = bool(option.get("is_illustrative"))
