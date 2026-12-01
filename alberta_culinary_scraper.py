@@ -1819,14 +1819,32 @@ def push(cards):
         raise PipelineError("A rotated INGEST_API_KEY is required for live submission")
     if not cards:
         return {"created": 0, "skipped_duplicates": 0, "ids": []}
-    r = HTTP.post(
-        INGEST_ENDPOINT,
-        headers={"X-API-Key": INGEST_API_KEY},
-        json={"candidates": cards},
-        timeout=45,
-    )
-    r.raise_for_status()
-    result = r.json()
+    try:
+        r = HTTP.post(
+            INGEST_ENDPOINT,
+            headers={"X-API-Key": INGEST_API_KEY},
+            json={"candidates": cards},
+            timeout=45,
+        )
+    except requests.RequestException as error:
+        response = getattr(error, "response", None)
+        status = getattr(response, "status_code", None)
+        body = getattr(response, "text", "") if response is not None else ""
+        detail = safe_error_text(body) or type(error).__name__
+        raise PipelineError(
+            f"Culinera ingestion failed: HTTP {status or 'network'}; {detail}"
+        ) from None
+    if not 200 <= r.status_code < 300:
+        detail = safe_error_text(r.text) or "empty response"
+        raise PipelineError(
+            f"Culinera ingestion failed: HTTP {r.status_code}; {detail}"
+        )
+    try:
+        result = r.json()
+    except ValueError:
+        raise PipelineError(
+            f"Culinera ingestion failed: HTTP {r.status_code}; response was not valid JSON: {safe_error_text(r.text)}"
+        ) from None
     if int(result.get("created", 0)) + int(result.get("skipped_duplicates", 0)) != len(
         cards
     ):
