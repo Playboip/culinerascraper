@@ -1403,7 +1403,7 @@ def review_photo(c, option, used, ids, menu_evidence=None):
     # Culinera's admin image validator reliably displays JPEG and PNG source URLs.
     # WebP/AVIF may decode locally but can fail the browser-side source check, so
     # reject them here and let choose_image try the next official image/fallback.
-    if source_format not in {"JPEG", "PNG"}:
+    if source_format and source_format not in {"JPEG", "PNG"}:
         return fail(
             f"unsupported source image format {source_format or 'unknown'}; trying another image"
         )
