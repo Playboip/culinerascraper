@@ -53,5 +53,39 @@
       "name": "Lacombe Tourism",
       "root": "https://lacombetourism.com/"
     }
+  ],
+  "discovery_priorities": [
+    {
+      "key": "visiting_chef",
+      "query": "visiting chef dinner {town} Alberta"
+    },
+    {
+      "key": "pop_up",
+      "query": "pop-up restaurant {town} Alberta"
+    },
+    {
+      "key": "tasting_menu",
+      "query": "tasting menu {town} Alberta"
+    },
+    {
+      "key": "farm_dinner",
+      "query": "farm dinner {town} Alberta"
+    },
+    {
+      "key": "unusual_dining",
+      "query": "unusual dining experience {town} Alberta"
+    },
+    {
+      "key": "small_town",
+      "query": "independent restaurant {town} Alberta"
+    },
+    {
+      "key": "new_opening",
+      "query": "new restaurant opening {town} Alberta"
+    },
+    {
+      "key": "cultural_event",
+      "query": "Indigenous culinary event Alberta"
+    }
   ]
 }
